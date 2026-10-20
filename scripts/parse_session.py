@@ -20,7 +20,10 @@ SESSION = full path, session id, or a unique id prefix.
 """
 import argparse, collections, datetime as dt, glob, json, os, re, sys
 
-ROOT = os.path.join(os.path.expanduser("~"), ".claude", "projects")
+ROOT_CLAUDE = "~/win-home/.claude/projects" if os.path.isdir("~/win-home/.claude/projects") else os.path.join(os.path.expanduser("~"), ".claude", "projects")
+ROOT_AGY_LINUX = os.path.join(os.path.expanduser("~"), ".gemini", "antigravity-cli", "brain")
+ROOT_AGY_WIN = "~/win-home/.gemini/antigravity-cli/brain"
+ROOT = ROOT_CLAUDE
 TS_FMT = "%Y-%m-%d %H:%M"
 DAY_FMT = "%Y-%m-%d %a %H:%M"  # with weekday
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}  # tools that change files
@@ -128,19 +131,53 @@ def tool_uses(rec):
 # ---------- sessions ----------
 
 def sid(path):
+    if "brain" in path:
+        parts = os.path.normpath(path).split(os.sep)
+        try:
+            b_idx = parts.index("brain")
+            return parts[b_idx + 1][:8]
+        except (ValueError, IndexError):
+            pass
     return os.path.basename(path)[:8]
 
 
 def project_of(path):
+    if "brain" in path:
+        return "antigravity"
     return os.path.basename(os.path.dirname(path))
 
 
+def get_transcript_engine(path):
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                obj = json.loads(line)
+                if "step_index" in obj or "source" in obj:
+                    return "agy"
+                return "claude"
+    except Exception:
+        return "claude"
+
 def all_sessions(project=None):
-    """Transcript paths, newest first."""
-    files = glob.glob(os.path.join(ROOT, "*", "*.jsonl"))
+    files = []
+    if os.path.isdir(ROOT_CLAUDE):
+        files.extend(glob.glob(os.path.join(ROOT_CLAUDE, "*", "*.jsonl")))
+    for r in (ROOT_AGY_LINUX, ROOT_AGY_WIN):
+        if os.path.isdir(r):
+            files.extend(glob.glob(os.path.join(r, "*", ".system_generated", "logs", "transcript.jsonl")))
     if project:
         files = [f for f in files if project.lower() in project_of(f).lower()]
-    return sorted(files, key=os.path.getmtime, reverse=True)
+    seen = set()
+    deduped = []
+    for f in sorted(files, key=os.path.getmtime, reverse=True):
+        norm = os.path.normpath(f)
+        if norm not in seen:
+            seen.add(norm)
+            deduped.append(f)
+    return deduped
 
 
 def resolve(session):
@@ -292,8 +329,11 @@ def to_markdown(path, s, a, window=(None, None), with_count=False):
 # ---------- commands ----------
 
 def cmd_list(a):
-    if not os.path.isdir(ROOT):
-        sys.exit(f"No transcripts dir at {ROOT}")
+    # Support Claude (Linux or Windows mount) and Antigravity
+    transcripts = all_sessions(a.project)
+    if not transcripts:
+        print("No transcripts found.")
+        return
     print(f"{'id':<8}  {'start':<20}  {'end':<20}  {'prompts':>7}  {'project':<30}  title")
     for i, (f, s) in enumerate(sessions_in_range(a)):
         if a.n and i >= a.n:
