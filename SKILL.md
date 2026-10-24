@@ -1,62 +1,80 @@
 ---
 name: parsing-sessions
-description: Builds a complete, source-cited picture of past Claude Code work by fanning out subagents over the local transcripts (~/.claude/projects/*/*.jsonl) — a full "brief" of everything done in a period (input for weekly reports, HTML slide decks, retros), follow-up lookups into specific sessions, plus quick answers on token/tool usage, files changed, skills used, and bulk Markdown export. Use when the user asks about earlier sessions or a time period, e.g. "我要做這禮拜的週報 (html slide)", "上週做了什麼", "上次我們討論…的結論", "用了多少 token", "改了哪些檔案", "哪些 skill 有用到", "匯出對話", "session history", "weekly report from my sessions". Pairs with a slide/report skill: this skill gathers the facts, the other renders them. Not for recording today's progress or handoff notes (use project-status / /work) and not for resuming a session (that is `claude --resume`).
+description: 跨引擎剖析 Claude Code 與 Antigravity 的對話歷程、原始記錄與封存 ZIP 檔。提供 scan、dump、grep 三大極簡 Unix 原語，支援串流抽取人類提示 (--user-only)、工具動作與檔案變更 (--tools-only)、報錯排查 (--errors-only)。當使用者提到「看過去的 session」「分析對話」「用了多少 token」「查當初為什麼改」「週報草稿」「做夢系統數據抽取」「parse-session」時載入。
 ---
 
-# Parsing Sessions
+# Parsing Sessions (Unix Core)
 
-**Main agent: never run the script or open transcripts yourself.** Dispatch `session-reader` subagents (Opus, low effort — defined in `~/.claude/agents/session-reader.md`; if missing, use `general-purpose` with `model: "opus"`). You plan, dispatch, and read only the final brief or answer.
+採用 Unix 哲學設計：**「Do one thing and do it well」**。核心只負責最純粹的數據解構與管道 (Plumbing)，進階應用全數解耦至任務食譜 (Recipes)。
 
-The skill is used at two moments:
+二進位執行檔路徑：`bin/parse-session.exe`（原生編譯，零外部依賴，毫秒級啟動）。
 
-| Moment | Example | Flow |
-|---|---|---|
-| **1. Deep read** — before producing something from a period | "我要做這禮拜的週報 html slide", "寫上週回顧" | prep → readers (parallel) → merger → you read `brief.md` → hand off to the output skill |
-| **2. Follow-up** — while producing it, a detail is missing | slide needs the benchmark number from Tuesday | one `lookup` subagent using the brief's Session index |
+---
 
-Quick questions (one number or one fact) → see [Quick answers](#quick-answers).
+## 三大核心原語 (Core Primitives)
 
-## Moment 1: Deep read
+### 1. `scan`（找得到）
+快速列出專案與全域的 sessions（支援 Claude Code、Antigravity、ZIP 封存包）。
 
+```bash
+# 列出最近 20 個 sessions
+bin/parse-session.exe scan
+
+# 篩選過去 7 天的對話
+bin/parse-session.exe scan --since 7d
+
+# 掃描指定 zip 封存檔
+bin/parse-session.exe scan --zip path/to/archive.zip
+
+# 輸出 NDJSON 供程式消費
+bin/parse-session.exe scan --json
 ```
-Deep read progress:
-- [ ] 1. Dates resolved and stated; work dir W = <scratchpad>/sessions/<range>/
-- [ ] 2. prep subagent returned N sessions / B batches
-- [ ] 3. B reader subagents dispatched (parallel), all digests written
-- [ ] 4. merger passed `coverage` and wrote W/brief.md
-- [ ] 5. Read brief.md yourself
-- [ ] 6. section subagents wrote W/sections/*.md; hand them to the output skill
+
+**輸出欄位**：`SID`、`ENGINE`、`START`、`DURATION`、`MSGS`、`FILES`、`TITLE`。
+
+---
+
+### 2. `dump`（抽得出乾淨結構）
+串流讀取指定的 session，過濾掉肥大的思考過程，標準輸出乾淨的 JSONL 流。
+
+```bash
+# 1. 只要人類輸入（自動剝除注入的 XML/metadata 標籤）
+bin/parse-session.exe dump <SESSION_ID> --user-only
+
+# 2. 只要發生的工具動作與改動的檔案
+bin/parse-session.exe dump <SESSION_ID> --tools-only
+
+# 3. 只要報錯與失敗記錄
+bin/parse-session.exe dump <SESSION_ID> --errors-only
+
+# 4. 抽取 ZIP 內的特定 session
+bin/parse-session.exe dump path/to/brain.zip:<SID>/.../transcript.jsonl --user-only
 ```
 
-1. **Dates**: turn time words into absolute dates (today's date is in context): 這禮拜 = Mon → today, 上週 = previous Mon–Sun, 這個月 = 1st → today. Tell the user the range.
-2. **prep** — one subagent: `role: prep, range: --since <d1> --until <d2>, W: <path>`. It exports the in-range part of every session and writes `W/raw/batches.json` (≤ 100k chars per batch; the script splits big sessions).
-3. **readers** — one subagent per batch, **all in a single message** (if B > 15, send in waves of 15). Each dispatch: `role: reader, W: <path>, batch: <paste that batch's JSON entry>`. Never give one reader more than one batch.
-4. **merger** — one subagent: `role: merger, W: <path>`. It first runs the `coverage` check (every typed prompt must appear in a digest). If it returns missing prompts or digests instead of a brief, re-dispatch a reader for just those items, then the merger again. More than 40 digests → one merger per project first (`brief-<project>.md`), then a final merger over those.
-5. **Read `W/brief.md`** fully — it is your map of the period (overview + index), not the detail.
-6. **Detail without flooding your context**: for each project/section the output needs, dispatch a `role: section` subagent (all in one message) that reads that project's digests and writes `W/sections/<project>.md` — full, slide-ready detail with `[id]` citations. Hand those paths to the output skill (or have its subagents read them). You never load digests yourself.
+---
 
-Nothing is filtered, only organised: the export keeps tool calls, tool output (300 chars each) and subagent reports in full; every typed prompt is copied verbatim into a digest and a script verifies it; every digest line cites its raw line. Three layers on disk — brief → digests → raw — each pointing to the next.
+### 3. `grep`（搜得到）
+在原始 logs 中進行關鍵字與正則匹配，吐出符合的 `step_index`、時間戳與前後文。
 
-Subagents return only paths and one-liners; don't ask them for content in their reply.
+```bash
+# 全域搜尋
+bin/parse-session.exe grep "目標關鍵字"
 
-## Moment 2: Follow-up
+# 在特定 session 內搜尋
+bin/parse-session.exe grep "error" --session <SESSION_ID>
 
-Dispatch one subagent: `role: lookup, W: <path>, question: <what you need>, sessions: <ids from the brief's Session index>`. It reads the session's digest, then the raw lines it cites, so it's fast and exact. Several independent questions → several lookups in one message. No brief exists yet → run moment 1, or for a single fact, a lookup with a search term.
+# 在 zip 封存檔中搜尋
+bin/parse-session.exe grep "pattern" --zip path/to/brain.zip
+```
 
-## Quick answers
+---
 
-One subagent, `role: lookup`, with a work dir `W: <scratchpad>/sessions/lookup/` and the command(s) to run; answer from its reply.
+## 任務食譜 (Recipes & Progressive Disclosure)
 
-| User asks | Command(s) for the subagent |
-|---|---|
-| 上次討論 X 的結論 | `search "<X in zh + en>"`, then `show <best id>`; return conclusion + decisions + id |
-| 用了多少 token | `stats --since … --until …`; return totals with/without cache reads, output, top tools |
-| 改了哪些檔案 | `files -n 0 --since … [--project …]`; return grouped by project |
-| 哪些 skill 有用到 | `skills --since …` + `ls ~/.claude/skills`; return used vs never used |
-| 匯出對話 | `export <dir> --since … --until …` (`--whole` for full sessions); return folder + INDEX.md |
-
-## Reference (for subagents; you don't need to read these)
-
-- [reference/roles.md](reference/roles.md) — what each role does, digest and brief formats
-- [reference/commands.md](reference/commands.md) — script command manual
-- [reference/transcript-format.md](reference/transcript-format.md) — raw `.jsonl` record format
+進階場景與提示詞範本已模組化拆分，直接單層參閱：
+- **[examples/live-context-rescue.md](examples/live-context-rescue.md)**：對話過長 / 爆 Token 時提取關鍵轉折自救重新開局。
+- **[examples/live-in-flight-refine.md](examples/live-in-flight-refine.md)**：執行中階段性對齊，審視近期 15 步指令是否跑偏。
+- **[examples/live-error-triage.md](examples/live-error-triage.md)**：集中診斷，抽取失敗與報錯記錄進行排查。
+- **[examples/retro-find-evidence.md](examples/retro-find-evidence.md)**：決策追查，追蹤特定代碼或設計在歷史對話中的原因。
+- **[examples/report-weekly-brief.md](examples/report-weekly-brief.md)**：成果自動化，彙整過去一週的工作軌跡與產出草稿。
+- **[examples/system-auto-rsi.md](examples/system-auto-rsi.md)**：記憶演化，為做夢系統 (Dreaming) 提供非同步數據流。
