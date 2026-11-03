@@ -288,6 +288,77 @@ func extractClaudeFiles(raw json.RawMessage, files map[string]bool) {
 	}
 }
 
+// errorSnippetRunes 限制每筆錯誤輸出的長度，避免整段 stack trace 或大檔內容灌進 dump
+const errorSnippetRunes = 300
+
+type claudeToolError struct {
+	toolUseID string
+	text      string
+}
+
+// extractClaudeToolErrors 取出 user 行 content 陣列裡 is_error 為 true 的 tool_result。
+// tool_result 的 content 可能是字串，也可能是 [{type:text,text}] 陣列。
+func extractClaudeToolErrors(raw json.RawMessage) []claudeToolError {
+	var m struct {
+		Content []json.RawMessage `json:"content"`
+	}
+	// content 為字串（一般提問）時 Unmarshal 會失敗，代表這行沒有工具結果
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return nil
+	}
+	var out []claudeToolError
+	for _, rawBlock := range m.Content {
+		var b struct {
+			Type      string          `json:"type"`
+			ToolUseID string          `json:"tool_use_id"`
+			IsError   bool            `json:"is_error"`
+			Content   json.RawMessage `json:"content"`
+		}
+		if err := json.Unmarshal(rawBlock, &b); err != nil {
+			continue
+		}
+		if b.Type != "tool_result" || !b.IsError {
+			continue
+		}
+		out = append(out, claudeToolError{
+			toolUseID: b.ToolUseID,
+			text:      truncateRunes(toolResultText(b.Content), errorSnippetRunes),
+		})
+	}
+	return out
+}
+
+func toolResultText(raw json.RawMessage) string {
+	var s string
+	if err := json.Unmarshal(raw, &s); err == nil {
+		return strings.TrimSpace(s)
+	}
+	var parts []struct {
+		Type string `json:"type"`
+		Text string `json:"text"`
+	}
+	if err := json.Unmarshal(raw, &parts); err != nil {
+		return ""
+	}
+	var texts []string
+	for _, p := range parts {
+		if p.Type == "text" && p.Text != "" {
+			texts = append(texts, p.Text)
+		}
+	}
+	return strings.TrimSpace(strings.Join(texts, "\n"))
+}
+
+// truncateRunes 以字元而非位元組截斷，避免把中文切成不合法的 UTF-8
+func truncateRunes(s string, max int) string {
+	r := []rune(s)
+	if len(r) <= max {
+		return s
+	}
+	return string(r[:max]) + "..."
+}
+
+// Dump 開啟 Claude Code transcript 檔並以 NDJSON 輸出標準化後的步驟
 func (c *ClaudeEngine) Dump(target string, userOnly, toolsOnly, errorsOnly bool, w io.Writer) error {
 	file, err := os.Open(target)
 	if err != nil {
@@ -304,6 +375,8 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 
 	stepIdx := 0
 	enc := json.NewEncoder(w)
+	// 失敗的 tool_result 只帶 tool_use_id，工具名稱要從先前 assistant 行的 tool_use 對回來
+	toolNamesByID := make(map[string]string)
 
 	for scanner.Scan() {
 		line := scanner.Bytes()
@@ -321,6 +394,22 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 
 		if r.Type == "user" {
 			stepIdx++
+			// 只認 type 為 user 的行；api-request-blob 等行是請求內容的副本，計入會重複
+			if errorsOnly {
+				for _, e := range extractClaudeToolErrors(r.Message) {
+					turn := model.Turn{
+						Index:     stepIdx,
+						Timestamp: r.Timestamp,
+						Role:      "error",
+						IsError:   true,
+						ErrorMsg:  e.text,
+					}
+					if name := toolNamesByID[e.toolUseID]; name != "" {
+						turn.Tools = []string{name}
+					}
+					_ = enc.Encode(turn)
+				}
+			}
 			prompt := extractClaudeContent(r.Message)
 			if prompt == "" || toolsOnly || errorsOnly {
 				continue
@@ -337,6 +426,7 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 			var m struct {
 				Content []struct {
 					Type    string                 `json:"type"`
+					ID      string                 `json:"id"`
 					Text    string                 `json:"text"`
 					Name    string                 `json:"name"`
 					Input   map[string]interface{} `json:"input"`
@@ -352,6 +442,9 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 			for _, b := range m.Content {
 				if b.Type == "tool_use" {
 					toolNames = append(toolNames, b.Name)
+					if b.ID != "" {
+						toolNamesByID[b.ID] = b.Name
+					}
 					if editTools[b.Name] {
 						if fp, ok := b.Input["file_path"].(string); ok && fp != "" {
 							files = append(files, filepath.ToSlash(fp))
