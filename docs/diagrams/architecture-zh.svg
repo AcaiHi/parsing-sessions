@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="748" height="754" viewBox="0 0 748 754">
+<rect x="0" y="0" width="748" height="754" fill="#FFFFFF"/>
+<title>parsing-sessions 跨引擎對話剖析工作流程</title>
+
+<!-- 階段泳帶底色 -->
+<rect x="4" y="4" width="740" height="265.7" fill="#F8FAFC"/>
+<rect x="4" y="271.7" width="740" height="256.7" fill="#F0FDFA"/>
+<rect x="4" y="530.4" width="740" height="186" fill="#F8FAFC"/>
+<!-- 左側階段色條 -->
+<rect x="4" y="4" width="4" height="265.7" fill="#475569"/>
+<rect x="4" y="271.7" width="4" height="256.7" fill="#0D9488"/>
+<rect x="4" y="530.4" width="4" height="186" fill="#1E293B"/>
+<!-- 泳帶分隔水平線 -->
+<g stroke="#E2E8F0" stroke-width="1">
+<line x1="4" y1="270.7" x2="744" y2="270.7"/>
+<line x1="4" y1="529.4" x2="744" y2="529.4"/>
+<line x1="4" y1="717.4" x2="744" y2="717.4"/>
+</g>
+
+<!-- 主軸與分支控制流 -->
+<path d="M375 36 V48" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M135 138.7 V170.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M135 224.7 V240.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M375 138.7 V170.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M375 224.7 V240.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M615 138.7 V170.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M615 224.7 V240.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M375 102 V127.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M375 251.7 V283.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M361 389.4 H143 Q135 389.4 135 397.4 V421.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M135 475.4 V493.4 Q135 501.4 143 501.4 H358" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M375 401.4 V421.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M375 475.4 V486.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M389 389.4 H607 Q615 389.4 615 397.4 V421.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M615 475.4 V493.4 Q615 501.4 607 501.4 H392" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M375 337.7 V371.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M375 510.4 V542.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M375 596.4 V608.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M375 662.4 V674.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<polygon points="375,54 371.5,47 378.5,47" fill="#334155"/>
+<polygon points="135,176.7 131.5,169.7 138.5,169.7" fill="#334155"/>
+<polygon points="135,246.7 131.5,239.7 138.5,239.7" fill="#334155"/>
+<polygon points="375,176.7 371.5,169.7 378.5,169.7" fill="#334155"/>
+<polygon points="375,246.7 371.5,239.7 378.5,239.7" fill="#334155"/>
+<polygon points="615,176.7 611.5,169.7 618.5,169.7" fill="#334155"/>
+<polygon points="615,246.7 611.5,239.7 618.5,239.7" fill="#334155"/>
+<polygon points="375,133.7 371.5,126.7 378.5,126.7" fill="#334155"/>
+<polygon points="375,289.7 371.5,282.7 378.5,282.7" fill="#334155"/>
+<polygon points="135,427.4 131.5,420.4 138.5,420.4" fill="#334155"/>
+<polygon points="364,501.4 357,497.9 357,504.9" fill="#334155"/>
+<polygon points="375,427.4 371.5,420.4 378.5,420.4" fill="#334155"/>
+<polygon points="375,492.4 371.5,485.4 378.5,485.4" fill="#334155"/>
+<polygon points="615,427.4 611.5,420.4 618.5,420.4" fill="#334155"/>
+<polygon points="386,501.4 393,497.9 393,504.9" fill="#334155"/>
+<polygon points="375,377.4 371.5,370.4 378.5,370.4" fill="#334155"/>
+<polygon points="375,548.4 371.5,541.4 378.5,541.4" fill="#334155"/>
+<polygon points="375,614.4 371.5,607.4 378.5,607.4" fill="#334155"/>
+<polygon points="375,680.4 371.5,673.4 378.5,673.4" fill="#334155"/>
+
+<!-- 流程節點 -->
+<circle cx="375" cy="29" r="7" fill="#0F172A"/>
+<rect x="270" y="54" width="210" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="30" y="176.7" width="210" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="270" y="176.7" width="210" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="510" y="176.7" width="210" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<rect x="107" y="133.7" width="536" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="107" y="246.7" width="536" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="270" y="289.7" width="210" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="30" y="427.4" width="210" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="270" y="427.4" width="210" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="510" y="427.4" width="210" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<polygon points="375,377.4 389,389.4 375,401.4 361,389.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="270" y="548.4" width="210" height="48" rx="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+<rect x="270" y="614.4" width="210" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<circle cx="375" cy="689.4" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4"/>
+<circle cx="375" cy="689.4" r="5" fill="#0F172A"/>
+
+<!-- 匯合節點 -->
+<polygon points="375,492.4 386,501.4 375,510.4 364,501.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+
+<!-- 活動節點文字 -->
+<text x="375" y="74" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">解析使用者查詢並界定範圍</text>
+<text x="375" y="90" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">決定時間區間、目標引擎與專案條件</text>
+<text x="135" y="196.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">讀取專案對話日誌</text>
+<text x="135" y="212.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">~/.claude/projects/*.jsonl</text>
+<text x="375" y="196.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">讀取腦區對話紀錄</text>
+<text x="375" y="212.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">~/.gemini/antigravity*/brain</text>
+<text x="615" y="196.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">展開封存壓縮檔案</text>
+<text x="615" y="212.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">動態掃描 session_*.zip / brain.zip</text>
+<text x="375" y="309.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">執行思考與系統雜訊過濾</text>
+<text x="375" y="325.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">剝除 thinking、skill_listing 與系統提醒</text>
+<text x="135" y="447.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">掃描近期活躍對話</text>
+<text x="135" y="463.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">依最後活躍排序並濾除空子代理</text>
+<text x="375" y="447.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">搜尋關鍵字前後文</text>
+<text x="375" y="463.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">置中截取合法 UTF-8 關鍵片段</text>
+<text x="615" y="447.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">匯出乾淨結構與切片</text>
+<text x="615" y="463.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">--tail / --from..to / --with-args</text>
+<text x="375" y="568.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">輸出標準化 NDJSON 串流</text>
+<text x="375" y="584.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">統一 8 碼 ID、合法 UTF-8 與清洗路徑</text>
+<text x="375" y="634.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">載入任務食譜並彙整回應</text>
+<text x="375" y="650.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">跨工具接力、週報草稿、考古、錯誤排查</text>
+
+<!-- 條件與分支標籤 -->
+<text x="385" y="126.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" font-weight="bold" fill="#475569">同步接入多引擎對話來源</text>
+<rect x="99.93" y="145.7" width="70.14" height="16" rx="3" fill="#F8FAFC"/>
+<text x="135" y="157.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">Claude Code</text>
+<rect x="340.31" y="145.7" width="69.38" height="16" rx="3" fill="#F8FAFC"/>
+<text x="375" y="157.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">Antigravity</text>
+<rect x="584.25" y="145.7" width="61.5" height="16" rx="3" fill="#F8FAFC"/>
+<text x="615" y="157.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">ZIP 封存包</text>
+<text x="385" y="369.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#0F172A">執行哪一項核心原語？</text>
+<text x="248" y="383.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[scan]</text>
+<text x="382" y="413.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[grep]</text>
+<text x="502" y="383.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[dump]</text>
+
+<!-- 階段標題 -->
+<text x="20" y="26" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#475569">階段一：查詢解析與多引擎來源接入</text>
+<text x="20" y="41" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">依自然語言需求同步對接三類本機對話紀錄</text>
+<text x="20" y="293.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#0D9488">階段二：Go Unix 核心過濾與原語分流</text>
+<text x="20" y="308.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">單一零依賴原生執行檔執行確定性資料管線</text>
+<text x="20" y="552.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#1E293B">階段三：結構化串流輸出與食譜交接</text>
+<text x="20" y="567.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">隔離肥大原始日誌，僅將精準重點交付 Agent</text>
+
+<!-- 概念備註 -->
+<path d="M488 572.4 Q514 554.4 540 566.4" stroke="#1E293B" stroke-width="1" fill="none"/>
+<circle cx="488" cy="572.4" r="3.2" fill="#1E293B"/>
+<text x="546" y="569.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">2.7 MB 零依賴執行檔</text>
+<text x="546" y="582.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">91.8 MB/s 串流吞吐</text>
+
+<!-- 圖例 -->
+<circle cx="184.26" cy="736.4" r="5" fill="#0F172A"/>
+<circle cx="201.26" cy="736.4" r="6.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.2"/>
+<circle cx="201.26" cy="736.4" r="3.5" fill="#0F172A"/>
+<text x="215.26" y="739.9" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">初始／終止</text>
+<rect x="285.14" y="729.4" width="24" height="14" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="315.14" y="739.9" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">活動節點</text>
+<polygon points="384.04,729.4 393.04,736.4 384.04,743.4 375.04,736.4" fill="#FFFFFF" stroke="#334155" stroke-width="1.4"/>
+<text x="399.04" y="739.9" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">決策／匯合</text>
+<rect x="468.91" y="734.15" width="24" height="4.5" rx="2" fill="#0F172A"/>
+<line x1="474.91" y1="738.65" x2="474.91" y2="743.4" stroke="#0F172A" stroke-width="1.1"/>
+<line x1="486.91" y1="738.65" x2="486.91" y2="743.4" stroke="#0F172A" stroke-width="1.1"/>
+<text x="498.91" y="739.9" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">平行分叉／匯合</text>
+</svg>

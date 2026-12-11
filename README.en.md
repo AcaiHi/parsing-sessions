@@ -34,35 +34,9 @@ Raw LLM transcripts are packed with chain-of-thought blocks, repeated system pro
 
 `parsing-sessions` separates **fast deterministic plumbing** (a single ~2.7 MB static Go binary) from **high-level workflows** (modular prompt recipes under `examples/`):
 
-```mermaid
-flowchart LR
-    subgraph Sources["Multi-Engine Transcripts"]
-        CC["Claude Code (~/.claude/projects)"]
-        AGY["Antigravity (~/.gemini/antigravity*/brain)"]
-        ZIP["Archived ZIPs (session_*.zip / brain.zip)"]
-    end
+![parsing-sessions Multi-Engine Architecture Workflow](docs/diagrams/architecture-en.png)
 
-    subgraph Core["Go Unix Core (parse-session)"]
-        SCAN["scan (sort by last active / engine & project filters)"]
-        GREP["grep (noise filtering / centered UTF-8 snippets)"]
-        DUMP["dump (clean NDJSON / --tail / --from..to / --with-args)"]
-    end
-
-    subgraph Output["Clean Streams & Recipes"]
-        NDJSON["Normalized NDJSON Stream"]
-        RECIPES["examples/ Modular Recipes"]
-        AGENT["Agent Consumes Focused Context"]
-    end
-
-    CC --> Core
-    AGY --> Core
-    ZIP --> Core
-    SCAN --> NDJSON
-    GREP --> NDJSON
-    DUMP --> NDJSON
-    NDJSON --> AGENT
-    RECIPES --> AGENT
-```
+> Diagram compiled from declarative YAML using the `actflow` Go UML renderer ([Vector SVG](docs/diagrams/architecture-en.svg) · [YAML Spec](docs/diagrams/architecture-en.yaml)).
 
 ### Noise Filtered Automatically
 - **System injections**: strips `thinking`, `api-request-blob`, `skill_listing`, `queue-operation`, `<system-reminder>`, `<agent-message>`, and `<local-command-*>`.
@@ -137,6 +111,7 @@ parsing-sessions/
 ├── LICENSE                MIT License
 ├── SKILL.md               Agent skill definition & JSON schemas
 ├── .github/workflows/     CI (Ubuntu + Windows + 4-target build) & automated Releases
+├── docs/diagrams/         Bilingual architecture diagrams compiled via actflow (YAML / SVG / 2x PNG)
 ├── src/                   Zero-dependency Go core, E2E regression tests & benchmarks
 │   ├── main.go
 │   ├── main_test.go

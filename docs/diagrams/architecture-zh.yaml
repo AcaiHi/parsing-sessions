@@ -1,0 +1,97 @@
+title: parsing-sessions 跨引擎對話剖析工作流程
+theme: clean
+legend: true
+phases:
+  - id: phase_ingest
+    title: 階段一：查詢解析與多引擎來源接入
+    subtitle: 依自然語言需求同步對接三類本機對話紀錄
+    color: slate
+    nodes:
+      - type: start
+        id: start
+      - type: step
+        id: parse_intent
+        label: 解析使用者查詢並界定範圍
+        sub: 決定時間區間、目標引擎與專案條件
+      - type: fork
+        id: multi_sources
+        label: 同步接入多引擎對話來源
+        branches:
+          - label: Claude Code
+            nodes:
+              - type: step
+                id: read_claude
+                label: 讀取專案對話日誌
+                sub: "~/.claude/projects/*.jsonl"
+                color: slate
+          - label: Antigravity
+            nodes:
+              - type: step
+                id: read_agy
+                label: 讀取腦區對話紀錄
+                sub: "~/.gemini/antigravity*/brain"
+                color: teal
+          - label: ZIP 封存包
+            nodes:
+              - type: step
+                id: read_zip
+                label: 展開封存壓縮檔案
+                sub: "動態掃描 session_*.zip / brain.zip"
+                color: blue
+
+  - id: phase_core
+    title: 階段二：Go Unix 核心過濾與原語分流
+    subtitle: 單一零依賴原生執行檔執行確定性資料管線
+    color: teal
+    nodes:
+      - type: step
+        id: strip_noise
+        label: 執行思考與系統雜訊過濾
+        sub: 剝除 thinking、skill_listing 與系統提醒
+        color: teal
+      - type: choice
+        id: select_primitive
+        label: 執行哪一項核心原語？
+        merge: true
+        branches:
+          - guard: "[scan]"
+            nodes:
+              - type: step
+                id: run_scan
+                label: 掃描近期活躍對話
+                sub: 依最後活躍排序並濾除空子代理
+                color: slate
+          - guard: "[grep]"
+            nodes:
+              - type: step
+                id: run_grep
+                label: 搜尋關鍵字前後文
+                sub: 置中截取合法 UTF-8 關鍵片段
+                color: teal
+          - guard: "[dump]"
+            nodes:
+              - type: step
+                id: run_dump
+                label: 匯出乾淨結構與切片
+                sub: "--tail / --from..to / --with-args"
+                color: blue
+
+  - id: phase_deliver
+    title: 階段三：結構化串流輸出與食譜交接
+    subtitle: 隔離肥大原始日誌，僅將精準重點交付 Agent
+    color: charcoal
+    nodes:
+      - type: step
+        id: emit_ndjson
+        label: 輸出標準化 NDJSON 串流
+        sub: 統一 8 碼 ID、合法 UTF-8 與清洗路徑
+        note:
+          side: right
+          text: "2.7 MB 零依賴執行檔\n91.8 MB/s 串流吞吐"
+      - type: step
+        id: apply_recipe
+        label: 載入任務食譜並彙整回應
+        sub: 跨工具接力、週報草稿、考古、錯誤排查
+        color: amber
+      - type: end
+        id: end

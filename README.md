@@ -38,35 +38,9 @@
 
 所以這個工具採用 Unix 哲學，把底層拆成一個**原生編譯的 Go 極簡核心（`parse-session`，約 2.7 MB 零依賴單一執行檔）**，只做三件最純粹的事，再把高階場景拆成可選讀的任務食譜：
 
-```mermaid
-flowchart LR
-    subgraph Sources["多引擎對話來源"]
-        CC["Claude Code (~/.claude/projects)"]
-        AGY["Antigravity (~/.gemini/antigravity*/brain)"]
-        ZIP["封存 ZIP 包 (session_*.zip / brain.zip)"]
-    end
+![parsing-sessions 跨引擎對話剖析工作流程](docs/diagrams/architecture-zh.png)
 
-    subgraph Core["Go Unix Core (parse-session)"]
-        SCAN["scan (活躍時間排序 / 引擎與專案篩選 / 濾空子代理)"]
-        GREP["grep (排除系統噪音 / 關鍵字置中 UTF-8 片段)"]
-        DUMP["dump (串流清洗 / --tail / --from..to / --with-args)"]
-    end
-
-    subgraph Output["乾淨 NDJSON 與應用層"]
-        NDJSON["標準化 NDJSON 串流"]
-        RECIPES["examples/ 六大任務食譜"]
-        AGENT["Agent 只讀精準重點"]
-    end
-
-    CC --> Core
-    AGY --> Core
-    ZIP --> Core
-    SCAN --> NDJSON
-    GREP --> NDJSON
-    DUMP --> NDJSON
-    NDJSON --> AGENT
-    RECIPES --> AGENT
-```
+> 本架構流程圖由原生 Go 繪圖工具 `actflow` 依宣告式 YAML 編譯產生（[查看純向量 SVG](docs/diagrams/architecture-zh.svg) · [YAML 流程定義](docs/diagrams/architecture-zh.yaml)）。
 
 ### 它幫你把哪些雜訊先清掉了
 
@@ -195,6 +169,7 @@ parsing-sessions/
 ├── LICENSE                MIT License
 ├── SKILL.md               給 Agent 載入的核心指令規格與 JSON Schema
 ├── .github/workflows/     自動化 CI（Ubuntu + Windows + 4 平台編譯）與 Release 發佈管線
+├── docs/diagrams/         由 actflow 產出的中英文純向量架構流程圖（YAML / SVG / 2x PNG）
 ├── src/                   Go 原生核心原始碼、端對端回歸測試與微基準測試
 │   ├── main.go
 │   ├── main_test.go

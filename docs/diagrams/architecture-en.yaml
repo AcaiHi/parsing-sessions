@@ -1,0 +1,97 @@
+title: parsing-sessions Multi-Engine Session Intelligence Workflow
+theme: clean
+legend: false
+phases:
+  - id: phase_ingest
+    title: "Phase 1: Intent & Multi-Engine Sources"
+    subtitle: "Connect local transcripts across engines and archives"
+    color: slate
+    nodes:
+      - type: start
+        id: start
+      - type: step
+        id: parse_intent
+        label: "Parse User Query & Scope"
+        sub: "Resolve time window, engine, and project filter"
+      - type: fork
+        id: multi_sources
+        label: "Ingest Multi-Engine Transcript Sources"
+        branches:
+          - label: "Claude Code"
+            nodes:
+              - type: step
+                id: read_claude
+                label: "Read Project Transcripts"
+                sub: "~/.claude/projects/*.jsonl"
+                color: slate
+          - label: "Antigravity"
+            nodes:
+              - type: step
+                id: read_agy
+                label: "Read Brain Session Logs"
+                sub: "~/.gemini/antigravity*/brain"
+                color: teal
+          - label: "ZIP Archives"
+            nodes:
+              - type: step
+                id: read_zip
+                label: "Open Archived Bundles"
+                sub: "Dynamic session_*.zip / brain.zip"
+                color: blue
+
+  - id: phase_core
+    title: "Phase 2: Go Unix Core Filtering & Primitives"
+    subtitle: "Zero-dependency binary running deterministic plumbing"
+    color: teal
+    nodes:
+      - type: step
+        id: strip_noise
+        label: "Filter Thinking & System Noise"
+        sub: "Strip thinking, skill_listing, and injections"
+        color: teal
+      - type: choice
+        id: select_primitive
+        label: "Which Core Primitive?"
+        merge: true
+        branches:
+          - guard: "[scan]"
+            nodes:
+              - type: step
+                id: run_scan
+                label: "List Active Sessions"
+                sub: "Sort by end time; hide empty subagents"
+                color: slate
+          - guard: "[grep]"
+            nodes:
+              - type: step
+                id: run_grep
+                label: "Search Clean Context"
+                sub: "Centered UTF-8 match snippets"
+                color: teal
+          - guard: "[dump]"
+            nodes:
+              - type: step
+                id: run_dump
+                label: "Stream & Slice Turns"
+                sub: "--tail / --from..to / --with-args"
+                color: blue
+
+  - id: phase_deliver
+    title: "Phase 3: Normalized Output & Recipes"
+    subtitle: "Keep raw logs out of context; hand off focused signal"
+    color: charcoal
+    nodes:
+      - type: step
+        id: emit_ndjson
+        label: "Emit Normalized NDJSON Stream"
+        sub: "8-char IDs, valid UTF-8, normalized paths"
+        note:
+          side: right
+          text: "2.7 MB static Go binary\n91.8 MB/s dump throughput"
+      - type: step
+        id: apply_recipe
+        label: "Apply Recipe & Synthesize Answer"
+        sub: "Handoff, weekly brief, archaeology, error triage"
+        color: amber
+      - type: end
+        id: end
