@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="906" height="728" viewBox="0 0 906 728">
+<rect x="0" y="0" width="906" height="728" fill="#FFFFFF"/>
+<title>parsing-sessions Multi-Engine Session Intelligence Workflow</title>
+
+<!-- 階段泳帶底色 -->
+<rect x="4" y="4" width="898" height="265.7" fill="#F8FAFC"/>
+<rect x="4" y="271.7" width="898" height="256.7" fill="#F0FDFA"/>
+<rect x="4" y="530.4" width="898" height="186" fill="#F8FAFC"/>
+<!-- 左側階段色條 -->
+<rect x="4" y="4" width="4" height="265.7" fill="#475569"/>
+<rect x="4" y="271.7" width="4" height="256.7" fill="#0D9488"/>
+<rect x="4" y="530.4" width="4" height="186" fill="#1E293B"/>
+<!-- 泳帶分隔水平線 -->
+<g stroke="#E2E8F0" stroke-width="1">
+<line x1="4" y1="270.7" x2="902" y2="270.7"/>
+<line x1="4" y1="529.4" x2="902" y2="529.4"/>
+<line x1="4" y1="717.4" x2="902" y2="717.4"/>
+</g>
+
+<!-- 主軸與分支控制流 -->
+<path d="M455 36 V48" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M163 138.7 V170.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M163 224.7 V240.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M455 138.7 V170.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M455 224.7 V240.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M747 138.7 V170.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M747 224.7 V240.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M455 102 V127.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M455 251.7 V283.7" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M441 389.4 H171 Q163 389.4 163 397.4 V421.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M163 475.4 V493.4 Q163 501.4 171 501.4 H438" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M455 401.4 V421.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M455 475.4 V486.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M469 389.4 H739 Q747 389.4 747 397.4 V421.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M747 475.4 V493.4 Q747 501.4 739 501.4 H472" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M455 337.7 V371.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M455 510.4 V542.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M455 596.4 V608.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<path d="M455 662.4 V674.4" stroke="#334155" stroke-width="1.2" fill="none"/>
+<polygon points="455,54 451.5,47 458.5,47" fill="#334155"/>
+<polygon points="163,176.7 159.5,169.7 166.5,169.7" fill="#334155"/>
+<polygon points="163,246.7 159.5,239.7 166.5,239.7" fill="#334155"/>
+<polygon points="455,176.7 451.5,169.7 458.5,169.7" fill="#334155"/>
+<polygon points="455,246.7 451.5,239.7 458.5,239.7" fill="#334155"/>
+<polygon points="747,176.7 743.5,169.7 750.5,169.7" fill="#334155"/>
+<polygon points="747,246.7 743.5,239.7 750.5,239.7" fill="#334155"/>
+<polygon points="455,133.7 451.5,126.7 458.5,126.7" fill="#334155"/>
+<polygon points="455,289.7 451.5,282.7 458.5,282.7" fill="#334155"/>
+<polygon points="163,427.4 159.5,420.4 166.5,420.4" fill="#334155"/>
+<polygon points="444,501.4 437,497.9 437,504.9" fill="#334155"/>
+<polygon points="455,427.4 451.5,420.4 458.5,420.4" fill="#334155"/>
+<polygon points="455,492.4 451.5,485.4 458.5,485.4" fill="#334155"/>
+<polygon points="747,427.4 743.5,420.4 750.5,420.4" fill="#334155"/>
+<polygon points="466,501.4 473,497.9 473,504.9" fill="#334155"/>
+<polygon points="455,377.4 451.5,370.4 458.5,370.4" fill="#334155"/>
+<polygon points="455,548.4 451.5,541.4 458.5,541.4" fill="#334155"/>
+<polygon points="455,614.4 451.5,607.4 458.5,607.4" fill="#334155"/>
+<polygon points="455,680.4 451.5,673.4 458.5,673.4" fill="#334155"/>
+
+<!-- 流程節點 -->
+<circle cx="455" cy="29" r="7" fill="#0F172A"/>
+<rect x="324" y="54" width="262" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="32" y="176.7" width="262" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="324" y="176.7" width="262" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="616" y="176.7" width="262" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<rect x="135" y="133.7" width="640" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="135" y="246.7" width="640" height="5" rx="2.5" fill="#0F172A"/>
+<rect x="324" y="289.7" width="262" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="32" y="427.4" width="262" height="48" rx="7" fill="#FFFFFF" stroke="#475569" stroke-width="1.4"/>
+<rect x="324" y="427.4" width="262" height="48" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="616" y="427.4" width="262" height="48" rx="7" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"/>
+<polygon points="455,377.4 469,389.4 455,401.4 441,389.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+<rect x="324" y="548.4" width="262" height="48" rx="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.4"/>
+<rect x="324" y="614.4" width="262" height="48" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.4"/>
+<circle cx="455" cy="689.4" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.4"/>
+<circle cx="455" cy="689.4" r="5" fill="#0F172A"/>
+
+<!-- 匯合節點 -->
+<polygon points="455,492.4 466,501.4 455,510.4 444,501.4" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.4"/>
+
+<!-- 活動節點文字 -->
+<text x="455" y="74" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Parse User Query &amp; Scope</text>
+<text x="455" y="90" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">Resolve time window, engine, and project filter</text>
+<text x="163" y="196.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Read Project Transcripts</text>
+<text x="163" y="212.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">~/.claude/projects/*.jsonl</text>
+<text x="455" y="196.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Read Brain Session Logs</text>
+<text x="455" y="212.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">~/.gemini/antigravity*/brain</text>
+<text x="747" y="196.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Open Archived Bundles</text>
+<text x="747" y="212.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">Dynamic session_*.zip / brain.zip</text>
+<text x="455" y="309.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Filter Thinking &amp; System Noise</text>
+<text x="455" y="325.7" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">Strip thinking, skill_listing, and injections</text>
+<text x="163" y="447.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">List Active Sessions</text>
+<text x="163" y="463.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">Sort by end time; hide empty subagents</text>
+<text x="455" y="447.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Search Clean Context</text>
+<text x="455" y="463.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">Centered UTF-8 match snippets</text>
+<text x="747" y="447.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Stream &amp; Slice Turns</text>
+<text x="747" y="463.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">--tail / --from..to / --with-args</text>
+<text x="455" y="568.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Emit Normalized NDJSON Stream</text>
+<text x="455" y="584.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">8-char IDs, valid UTF-8, normalized paths</text>
+<text x="455" y="634.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="11" font-weight="bold" fill="#0F172A">Apply Recipe &amp; Synthesize Answer</text>
+<text x="455" y="650.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9" fill="#64748B">Handoff, weekly brief, archaeology, error triage</text>
+
+<!-- 條件與分支標籤 -->
+<text x="465" y="126.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" font-weight="bold" fill="#475569">Ingest Multi-Engine Transcript Sources</text>
+<rect x="127.93" y="145.7" width="70.14" height="16" rx="3" fill="#F8FAFC"/>
+<text x="163" y="157.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">Claude Code</text>
+<rect x="420.31" y="145.7" width="69.38" height="16" rx="3" fill="#F8FAFC"/>
+<text x="455" y="157.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">Antigravity</text>
+<rect x="709.75" y="145.7" width="74.51" height="16" rx="3" fill="#F8FAFC"/>
+<text x="747" y="157.2" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">ZIP Archives</text>
+<text x="465" y="369.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#0F172A">Which Core Primitive?</text>
+<text x="302" y="383.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[scan]</text>
+<text x="462" y="413.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[grep]</text>
+<text x="608" y="383.4" text-anchor="middle" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#0F172A">[dump]</text>
+
+<!-- 階段標題 -->
+<text x="20" y="26" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#475569">Phase 1: Intent &amp; Multi-Engine Sources</text>
+<text x="20" y="41" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">Connect local transcripts across engines and archives</text>
+<text x="20" y="293.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#0D9488">Phase 2: Go Unix Core Filtering &amp; Primitives</text>
+<text x="20" y="308.7" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">Zero-dependency binary running deterministic plumbing</text>
+<text x="20" y="552.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="12" font-weight="bold" fill="#1E293B">Phase 3: Normalized Output &amp; Recipes</text>
+<text x="20" y="567.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="10" fill="#64748B">Keep raw logs out of context; hand off focused signal</text>
+
+<!-- 概念備註 -->
+<path d="M594 572.4 Q620 554.4 646 566.4" stroke="#1E293B" stroke-width="1" fill="none"/>
+<circle cx="594" cy="572.4" r="3.2" fill="#1E293B"/>
+<text x="652" y="569.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">2.7 MB static Go binary</text>
+<text x="652" y="582.4" font-family="'Microsoft JhengHei', 'Noto Sans TC', 'Segoe UI', sans-serif" font-size="9.5" fill="#334155">91.8 MB/s dump throughput</text>
+</svg>
