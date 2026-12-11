@@ -5,9 +5,9 @@
 
 ## 管道指令 (Pipeline)
 
-```bash
-# 截取最近 15 次人類輸入
-parse-session dump <SESSION_ID> --user-only | tail -n 15
+```powershell
+# 直接截取最近 15 次人類輸入（原生 --tail，無需外部 tail 指令）
+& $EXE dump <SESSION_ID> --user-only --tail 15
 ```
 
 ## 代理人提示詞食譜 (Prompt Recipe)

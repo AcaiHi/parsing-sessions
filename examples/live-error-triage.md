@@ -5,9 +5,9 @@
 
 ## 管道指令 (Pipeline)
 
-```bash
-# 抽取所有報錯與失敗步驟
-parse-session dump <SESSION_ID> --errors-only
+```powershell
+# 抽取所有報錯與失敗步驟（可加 --tail 20 只看最新報錯）
+& $EXE dump <SESSION_ID> --errors-only
 ```
 
 ## 代理人提示詞食譜 (Prompt Recipe)

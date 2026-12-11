@@ -59,7 +59,14 @@ func (a *AntigravityEngine) Scan(limit int, since time.Time) ([]model.SessionMet
 	}
 
 	sort.Slice(results, func(i, j int) bool {
-		return results[i].Start.After(results[j].Start)
+		ti, tj := results[i].End, results[j].End
+		if ti.IsZero() {
+			ti = results[i].Start
+		}
+		if tj.IsZero() {
+			tj = results[j].Start
+		}
+		return ti.After(tj)
 	})
 	if limit > 0 && len(results) > limit {
 		results = results[:limit]
@@ -126,7 +133,9 @@ func scanAgyTranscript(path, fullID string) *model.SessionMeta {
 			if editTools[tc.Name] {
 				for _, key := range []string{"Path", "path", "file_path"} {
 					if fp, ok := tc.Args[key].(string); ok && fp != "" {
-						filesTouched[filepath.ToSlash(fp)] = true
+						if cleaned := CleanArgPath(fp); cleaned != "" {
+							filesTouched[cleaned] = true
+						}
 						break
 					}
 				}
@@ -134,14 +143,8 @@ func scanAgyTranscript(path, fullID string) *model.SessionMeta {
 		}
 	}
 
-	displayTitle := firstPrompt
-	if len(displayTitle) > 60 {
-		displayTitle = displayTitle[:57] + "..."
-	}
-	sid := fullID
-	if len(sid) > 8 {
-		sid = sid[:8]
-	}
+	displayTitle := FormatTitle(firstPrompt, 57)
+	sid := NormalizeSID(fullID)
 
 	return &model.SessionMeta{
 		ID:           sid,
@@ -157,20 +160,37 @@ func scanAgyTranscript(path, fullID string) *model.SessionMeta {
 }
 
 func (a *AntigravityEngine) Dump(target string, userOnly, toolsOnly, errorsOnly bool, w io.Writer) error {
+	return a.DumpWithOptions(target, model.DumpOptions{
+		UserOnly:   userOnly,
+		ToolsOnly:  toolsOnly,
+		ErrorsOnly: errorsOnly,
+	}, w)
+}
+
+func (a *AntigravityEngine) DumpWithOptions(target string, opts model.DumpOptions, w io.Writer) error {
 	file, err := os.Open(target)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
-	return DumpAgyStream(file, userOnly, toolsOnly, errorsOnly, w)
+	return DumpAgyStreamWithOptions(file, opts, w)
 }
 
 func DumpAgyStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Writer) error {
+	return DumpAgyStreamWithOptions(r, model.DumpOptions{
+		UserOnly:   userOnly,
+		ToolsOnly:  toolsOnly,
+		ErrorsOnly: errorsOnly,
+	}, w)
+}
+
+func DumpAgyStreamWithOptions(r io.Reader, opts model.DumpOptions, w io.Writer) error {
 	scanner := bufio.NewScanner(r)
 	buf := make([]byte, 1024*1024)
 	scanner.Buffer(buf, 10*1024*1024)
 
-	enc := json.NewEncoder(w)
+	emitter := newTurnEmitter(opts, w)
+	defer emitter.Flush()
 
 	for scanner.Scan() {
 		line := scanner.Bytes()
@@ -196,7 +216,7 @@ func DumpAgyStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Write
 
 		if r.Type == "USER_INPUT" {
 			prompt := CleanUserPrompt(r.Content)
-			if prompt == "" || toolsOnly || errorsOnly {
+			if prompt == "" || opts.ToolsOnly || opts.ErrorsOnly {
 				continue
 			}
 			turn := model.Turn{
@@ -205,19 +225,25 @@ func DumpAgyStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Write
 				Role:      "user",
 				Content:   prompt,
 			}
-			_ = enc.Encode(turn)
+			emitter.Emit(turn)
 		} else if r.Type == "PLANNER_RESPONSE" || len(r.ToolCalls) > 0 {
-			if userOnly {
+			if opts.UserOnly {
 				continue
 			}
 			var toolNames []string
+			var toolArgs []string
 			var files []string
 			for _, tc := range r.ToolCalls {
 				toolNames = append(toolNames, tc.Name)
+				if opts.WithArgs {
+					toolArgs = append(toolArgs, FormatToolCallSummary(tc.Name, tc.Args))
+				}
 				if editTools[tc.Name] {
 					for _, key := range []string{"Path", "path", "file_path"} {
 						if fp, ok := tc.Args[key].(string); ok && fp != "" {
-							files = append(files, filepath.ToSlash(fp))
+							if cleaned := CleanArgPath(fp); cleaned != "" {
+								files = append(files, cleaned)
+							}
 							break
 						}
 					}
@@ -225,7 +251,7 @@ func DumpAgyStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Write
 			}
 
 			isErr := r.Status == "ERROR"
-			if (toolsOnly && len(toolNames) == 0) || (errorsOnly && !isErr) {
+			if (opts.ToolsOnly && len(toolNames) == 0) || (opts.ErrorsOnly && !isErr) {
 				continue
 			}
 
@@ -239,11 +265,12 @@ func DumpAgyStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Write
 				Role:      role,
 				Content:   r.Content,
 				Tools:     toolNames,
+				ToolArgs:  toolArgs,
 				Files:     files,
 				IsError:   isErr,
 			}
-			_ = enc.Encode(turn)
-		} else if r.Status == "ERROR" && errorsOnly {
+			emitter.Emit(turn)
+		} else if r.Status == "ERROR" && opts.ErrorsOnly {
 			turn := model.Turn{
 				Index:     r.StepIndex,
 				Timestamp: r.CreatedAt,
@@ -251,13 +278,17 @@ func DumpAgyStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Write
 				ErrorMsg:  r.Content,
 				IsError:   true,
 			}
-			_ = enc.Encode(turn)
+			emitter.Emit(turn)
 		}
 	}
 	return nil
 }
 
 func (a *AntigravityEngine) Grep(pattern string, target string, re *regexp.Regexp, w io.Writer) error {
+	return a.GrepWithOptions(pattern, target, re, model.GrepOptions{}, w)
+}
+
+func (a *AntigravityEngine) GrepWithOptions(pattern string, target string, re *regexp.Regexp, opts model.GrepOptions, w io.Writer) error {
 	file, err := os.Open(target)
 	if err != nil {
 		return err
@@ -269,6 +300,7 @@ func (a *AntigravityEngine) Grep(pattern string, target string, re *regexp.Regex
 	scanner.Buffer(buf, 10*1024*1024)
 
 	enc := json.NewEncoder(w)
+	sid := NormalizeSID(filepath.Base(filepath.Dir(filepath.Dir(filepath.Dir(target)))))
 
 	for scanner.Scan() {
 		line := scanner.Bytes()
@@ -279,16 +311,12 @@ func (a *AntigravityEngine) Grep(pattern string, target string, re *regexp.Regex
 				CreatedAt string `json:"created_at"`
 			}
 			_ = json.Unmarshal(line, &r)
-			snippet := string(line)
-			if len(snippet) > 200 {
-				snippet = snippet[:197] + "..."
-			}
 			hit := model.GrepHit{
-				SessionID: filepath.Base(filepath.Dir(filepath.Dir(filepath.Dir(target)))),
+				SessionID: sid,
 				Index:     r.StepIndex,
 				Timestamp: r.CreatedAt,
 				Role:      r.Type,
-				Snippet:   snippet,
+				Snippet:   CenteredSnippet(string(line), re, opts.ContextRunes),
 			}
 			_ = enc.Encode(hit)
 		}

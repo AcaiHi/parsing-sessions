@@ -5,12 +5,12 @@
 
 ## 管道指令 (Pipeline)
 
-```bash
-# 列出過去 7 天所有活躍對話
-parse-session scan --since 7d
+```powershell
+# 列出過去 7 天所有活躍對話（指定 --since 時自動不截斷，並預設排除子代理空殼）
+& $EXE scan --since 7d
 
-# 匯出特定重要 session 的動作與檔案改動
-parse-session dump <SESSION_ID> --tools-only
+# 匯出特定重要 session 的動作、精簡參數與檔案改動
+& $EXE dump <SESSION_ID> --tools-only --with-args
 ```
 
 ## 代理人提示詞食譜 (Prompt Recipe)

@@ -132,7 +132,9 @@ func scanZipEntry(zf *zip.File, zipPath string) *model.SessionMeta {
 			if editTools[tc.Name] {
 				for _, key := range []string{"Path", "path", "file_path"} {
 					if fp, ok := tc.Args[key].(string); ok && fp != "" {
-						filesTouched[filepath.ToSlash(fp)] = true
+						if cleaned := CleanArgPath(fp); cleaned != "" {
+							filesTouched[cleaned] = true
+						}
 						break
 					}
 				}
@@ -147,17 +149,13 @@ func scanZipEntry(zf *zip.File, zipPath string) *model.SessionMeta {
 	if displayTitle == "" {
 		displayTitle = firstPrompt
 	}
-	if len(displayTitle) > 60 {
-		displayTitle = displayTitle[:57] + "..."
-	}
+	displayTitle = FormatTitle(displayTitle, 57)
 
 	sid := filepath.Base(filepath.Dir(filepath.Dir(filepath.Dir(zf.Name))))
 	if sid == "." || sid == "" || len(sid) < 8 {
 		sid = filepath.Base(zf.Name)
 	}
-	if len(sid) > 8 {
-		sid = sid[:8]
-	}
+	sid = NormalizeSID(sid)
 
 	return &model.SessionMeta{
 		ID:           sid,
@@ -173,12 +171,15 @@ func scanZipEntry(zf *zip.File, zipPath string) *model.SessionMeta {
 }
 
 func (z *ZipEngine) Dump(target string, userOnly, toolsOnly, errorsOnly bool, w io.Writer) error {
-	parts := strings.SplitN(target, ":", 2)
-	zPath := parts[0]
-	entryName := ""
-	if len(parts) > 1 {
-		entryName = parts[1]
-	}
+	return z.DumpWithOptions(target, model.DumpOptions{
+		UserOnly:   userOnly,
+		ToolsOnly:  toolsOnly,
+		ErrorsOnly: errorsOnly,
+	}, w)
+}
+
+func (z *ZipEngine) DumpWithOptions(target string, opts model.DumpOptions, w io.Writer) error {
+	zPath, entryName := splitZipTarget(target)
 
 	r, err := zip.OpenReader(zPath)
 	if err != nil {
@@ -217,14 +218,26 @@ func (z *ZipEngine) Dump(target string, userOnly, toolsOnly, errorsOnly bool, w 
 
 	fullReader := io.MultiReader(buf, rc)
 	if strings.Contains(firstLine, "step_index") || strings.Contains(firstLine, "USER_INPUT") {
-		return DumpAgyStream(fullReader, userOnly, toolsOnly, errorsOnly, w)
+		return DumpAgyStreamWithOptions(fullReader, opts, w)
 	}
-	return DumpClaudeStream(fullReader, userOnly, toolsOnly, errorsOnly, w)
+	return DumpClaudeStreamWithOptions(fullReader, opts, w)
+}
+
+// splitZipTarget 安全拆解 Windows 路徑如 C:\a\b.zip:entry（避免把磁碟冒號 C: 誤切）
+func splitZipTarget(target string) (string, string) {
+	lower := strings.ToLower(target)
+	if idx := strings.Index(lower, ".zip:"); idx >= 0 {
+		return target[:idx+4], target[idx+5:]
+	}
+	return target, ""
 }
 
 func (z *ZipEngine) Grep(pattern string, target string, re *regexp.Regexp, w io.Writer) error {
-	parts := strings.SplitN(target, ":", 2)
-	zPath := parts[0]
+	return z.GrepWithOptions(pattern, target, re, model.GrepOptions{}, w)
+}
+
+func (z *ZipEngine) GrepWithOptions(pattern string, target string, re *regexp.Regexp, opts model.GrepOptions, w io.Writer) error {
+	zPath, _ := splitZipTarget(target)
 	r, err := zip.OpenReader(zPath)
 	if err != nil {
 		return err
@@ -245,18 +258,35 @@ func (z *ZipEngine) Grep(pattern string, target string, re *regexp.Regexp, w io.
 			for scanner.Scan() {
 				line := scanner.Bytes()
 				stepIdx++
-				if re.Match(line) {
-					snippet := string(line)
-					if len(snippet) > 200 {
-						snippet = snippet[:197] + "..."
-					}
-					hit := model.GrepHit{
-						SessionID: fmt.Sprintf("%s:%s", filepath.Base(zPath), f.Name),
-						Index:     stepIdx,
-						Snippet:   snippet,
-					}
-					_ = enc.Encode(hit)
+				if !re.Match(line) {
+					continue
 				}
+				var rec struct {
+					StepIndex int    `json:"step_index"`
+					Type      string `json:"type"`
+					Timestamp string `json:"timestamp"`
+					CreatedAt string `json:"created_at"`
+				}
+				_ = json.Unmarshal(line, &rec)
+				if !opts.IncludeSystem && IsClaudeSystemNoise(line, rec.Type) {
+					continue
+				}
+				ts := rec.CreatedAt
+				if ts == "" {
+					ts = rec.Timestamp
+				}
+				idx := stepIdx
+				if rec.StepIndex > 0 {
+					idx = rec.StepIndex
+				}
+				hit := model.GrepHit{
+					SessionID: fmt.Sprintf("%s:%s", filepath.Base(zPath), f.Name),
+					Index:     idx,
+					Timestamp: ts,
+					Role:      rec.Type,
+					Snippet:   CenteredSnippet(string(line), re, opts.ContextRunes),
+				}
+				_ = enc.Encode(hit)
 			}
 			rc.Close()
 		}
