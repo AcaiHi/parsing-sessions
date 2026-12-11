@@ -31,7 +31,11 @@ func CleanUserPrompt(raw string) string {
 		strings.HasPrefix(raw, "This session is being continued from a previous conversation") ||
 		strings.HasPrefix(raw, "<local-command-") ||
 		strings.HasPrefix(raw, "<command-name>") ||
-		strings.HasPrefix(raw, "<task-notification>") {
+		strings.HasPrefix(raw, "<task-notification>") ||
+		strings.HasPrefix(raw, "<system-reminder>") ||
+		strings.HasPrefix(raw, "<agent-message") ||
+		strings.HasPrefix(raw, "<cross-session-message") ||
+		strings.HasPrefix(raw, "<SYSTEM_MESSAGE>") {
 		return ""
 	}
 	if m := userRequestRegex.FindStringSubmatch(raw); len(m) > 1 {
@@ -126,12 +130,12 @@ func (c *ClaudeEngine) Scan(limit int, since time.Time) ([]model.SessionMeta, er
 		return candidates[i].modTime.After(candidates[j].modTime)
 	})
 
-	maxToScan := limit * 3
-	if limit <= 0 || maxToScan > len(candidates) {
-		maxToScan = len(candidates)
-	}
-	if maxToScan > 500 {
-		maxToScan = 500
+	maxToScan := len(candidates)
+	if limit > 0 {
+		maxToScan = limit * 3
+		if maxToScan > len(candidates) {
+			maxToScan = len(candidates)
+		}
 	}
 
 	var results []model.SessionMeta
@@ -220,13 +224,8 @@ func scanClaudeFile(path, project, id string) *model.SessionMeta {
 	if displayTitle == "" {
 		displayTitle = firstPrompt
 	}
-	if len(displayTitle) > 60 {
-		displayTitle = displayTitle[:57] + "..."
-	}
-	sid := id
-	if len(sid) > 8 {
-		sid = sid[:8]
-	}
+	displayTitle = FormatTitle(displayTitle, 57)
+	sid := NormalizeSID(id)
 
 	return &model.SessionMeta{
 		ID:           sid,
@@ -360,21 +359,39 @@ func truncateRunes(s string, max int) string {
 
 // Dump 開啟 Claude Code transcript 檔並以 NDJSON 輸出標準化後的步驟
 func (c *ClaudeEngine) Dump(target string, userOnly, toolsOnly, errorsOnly bool, w io.Writer) error {
+	return c.DumpWithOptions(target, model.DumpOptions{
+		UserOnly:   userOnly,
+		ToolsOnly:  toolsOnly,
+		ErrorsOnly: errorsOnly,
+	}, w)
+}
+
+// DumpWithOptions 開啟 Claude Code transcript 檔並依選項過濾、切片與輸出 NDJSON
+func (c *ClaudeEngine) DumpWithOptions(target string, opts model.DumpOptions, w io.Writer) error {
 	file, err := os.Open(target)
 	if err != nil {
 		return err
 	}
 	defer file.Close()
-	return DumpClaudeStream(file, userOnly, toolsOnly, errorsOnly, w)
+	return DumpClaudeStreamWithOptions(file, opts, w)
 }
 
 func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Writer) error {
+	return DumpClaudeStreamWithOptions(r, model.DumpOptions{
+		UserOnly:   userOnly,
+		ToolsOnly:  toolsOnly,
+		ErrorsOnly: errorsOnly,
+	}, w)
+}
+
+func DumpClaudeStreamWithOptions(r io.Reader, opts model.DumpOptions, w io.Writer) error {
 	scanner := bufio.NewScanner(r)
 	buf := make([]byte, 1024*1024)
 	scanner.Buffer(buf, 10*1024*1024)
 
 	stepIdx := 0
-	enc := json.NewEncoder(w)
+	emitter := newTurnEmitter(opts, w)
+	defer emitter.Flush()
 	// 失敗的 tool_result 只帶 tool_use_id，工具名稱要從先前 assistant 行的 tool_use 對回來
 	toolNamesByID := make(map[string]string)
 
@@ -395,7 +412,7 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 		if r.Type == "user" {
 			stepIdx++
 			// 只認 type 為 user 的行；api-request-blob 等行是請求內容的副本，計入會重複
-			if errorsOnly {
+			if opts.ErrorsOnly {
 				for _, e := range extractClaudeToolErrors(r.Message) {
 					turn := model.Turn{
 						Index:     stepIdx,
@@ -407,11 +424,11 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 					if name := toolNamesByID[e.toolUseID]; name != "" {
 						turn.Tools = []string{name}
 					}
-					_ = enc.Encode(turn)
+					emitter.Emit(turn)
 				}
 			}
 			prompt := extractClaudeContent(r.Message)
-			if prompt == "" || toolsOnly || errorsOnly {
+			if prompt == "" || opts.ToolsOnly || opts.ErrorsOnly {
 				continue
 			}
 			turn := model.Turn{
@@ -420,7 +437,7 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 				Role:      "user",
 				Content:   prompt,
 			}
-			_ = enc.Encode(turn)
+			emitter.Emit(turn)
 		} else if r.Type == "assistant" {
 			stepIdx++
 			var m struct {
@@ -435,6 +452,7 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 			}
 			_ = json.Unmarshal(r.Message, &m)
 			var toolNames []string
+			var toolArgs []string
 			var files []string
 			var textParts []string
 			hasError := false
@@ -442,12 +460,15 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 			for _, b := range m.Content {
 				if b.Type == "tool_use" {
 					toolNames = append(toolNames, b.Name)
+					if opts.WithArgs {
+						toolArgs = append(toolArgs, FormatToolCallSummary(b.Name, b.Input))
+					}
 					if b.ID != "" {
 						toolNamesByID[b.ID] = b.Name
 					}
 					if editTools[b.Name] {
 						if fp, ok := b.Input["file_path"].(string); ok && fp != "" {
-							files = append(files, filepath.ToSlash(fp))
+							files = append(files, CleanArgPath(fp))
 						}
 					}
 				} else if b.Type == "text" && b.Text != "" {
@@ -458,7 +479,7 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 				}
 			}
 
-			if userOnly || (toolsOnly && len(toolNames) == 0) || (errorsOnly && !hasError) {
+			if opts.UserOnly || (opts.ToolsOnly && len(toolNames) == 0) || (opts.ErrorsOnly && !hasError) {
 				continue
 			}
 
@@ -472,16 +493,21 @@ func DumpClaudeStream(r io.Reader, userOnly, toolsOnly, errorsOnly bool, w io.Wr
 				Role:      role,
 				Content:   strings.Join(textParts, "\n"),
 				Tools:     toolNames,
+				ToolArgs:  toolArgs,
 				Files:     files,
 				IsError:   hasError,
 			}
-			_ = enc.Encode(turn)
+			emitter.Emit(turn)
 		}
 	}
 	return nil
 }
 
 func (c *ClaudeEngine) Grep(pattern string, target string, re *regexp.Regexp, w io.Writer) error {
+	return c.GrepWithOptions(pattern, target, re, model.GrepOptions{}, w)
+}
+
+func (c *ClaudeEngine) GrepWithOptions(pattern string, target string, re *regexp.Regexp, opts model.GrepOptions, w io.Writer) error {
 	file, err := os.Open(target)
 	if err != nil {
 		return err
@@ -494,29 +520,30 @@ func (c *ClaudeEngine) Grep(pattern string, target string, re *regexp.Regexp, w 
 
 	stepIdx := 0
 	enc := json.NewEncoder(w)
+	sid := NormalizeSID(filepath.Base(target))
 
 	for scanner.Scan() {
 		line := scanner.Bytes()
 		stepIdx++
-		if re.Match(line) {
-			var r struct {
-				Type      string `json:"type"`
-				Timestamp string `json:"timestamp"`
-			}
-			_ = json.Unmarshal(line, &r)
-			snippet := string(line)
-			if len(snippet) > 200 {
-				snippet = snippet[:197] + "..."
-			}
-			hit := model.GrepHit{
-				SessionID: filepath.Base(target),
-				Index:     stepIdx,
-				Timestamp: r.Timestamp,
-				Role:      r.Type,
-				Snippet:   snippet,
-			}
-			_ = enc.Encode(hit)
+		if !re.Match(line) {
+			continue
 		}
+		var r struct {
+			Type      string `json:"type"`
+			Timestamp string `json:"timestamp"`
+		}
+		_ = json.Unmarshal(line, &r)
+		if !opts.IncludeSystem && IsClaudeSystemNoise(line, r.Type) {
+			continue
+		}
+		hit := model.GrepHit{
+			SessionID: sid,
+			Index:     stepIdx,
+			Timestamp: r.Timestamp,
+			Role:      r.Type,
+			Snippet:   CenteredSnippet(string(line), re, opts.ContextRunes),
+		}
+		_ = enc.Encode(hit)
 	}
 	return nil
 }
