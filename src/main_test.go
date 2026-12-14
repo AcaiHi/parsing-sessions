@@ -66,7 +66,7 @@ func setupSyntheticHome(t *testing.T) (homeDir, zipFile string) {
 
 	// 1. Claude project alpha: long-running session (started 5d ago, active 10m ago), Chinese title > 60 bytes,
 	//    system-reminder injection, tool_use with args, skill_listing noise, api-request-blob noise, keyword deep in line.
-	projAlpha := filepath.Join(homeDir, ".claude", "projects", "D--Workspace-alpha-app")
+	projAlpha := filepath.Join(homeDir, ".claude", "projects", "path-to-alpha-app")
 	if err := os.MkdirAll(projAlpha, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +81,7 @@ func setupSyntheticHome(t *testing.T) (homeDir, zipFile string) {
 		fmt.Sprintf(`{"type":"user","timestamp":%q,"message":{"role":"user","content":"<agent-message from=\"sub1\">subagent handback</agent-message>"}}`, ts(-118*time.Hour)),
 		fmt.Sprintf(`{"type":"assistant","timestamp":%q,"message":{"role":"assistant","content":[{"type":"text","text":%q},{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"go test ./..."}}]}}`, ts(-2*time.Hour), longPrefix+"這裡出現了特殊關鍵字XYZ在深處上下文中"),
 		fmt.Sprintf(`{"type":"user","timestamp":%q,"message":{"role":"user","content":"第二句真正的人類輸入"}}`, ts(-1*time.Hour)),
-		fmt.Sprintf(`{"type":"assistant","timestamp":%q,"message":{"role":"assistant","content":[{"type":"tool_use","id":"t2","name":"Edit","input":{"file_path":"D:/Workspace/alpha-app/main.go"}}]}}`, ts(-30*time.Minute)),
+		fmt.Sprintf(`{"type":"assistant","timestamp":%q,"message":{"role":"assistant","content":[{"type":"tool_use","id":"t2","name":"Edit","input":{"file_path":"/path/to/alpha-app/main.go"}}]}}`, ts(-30*time.Minute)),
 		fmt.Sprintf(`{"type":"user","timestamp":%q,"message":{"role":"user","content":"第三句真正的人類輸入"}}`, ts(-20*time.Minute)),
 		fmt.Sprintf(`{"type":"user","timestamp":%q,"message":{"role":"user","content":"第四句真正的人類輸入"}}`, ts(-10*time.Minute)),
 	}
@@ -90,7 +90,7 @@ func setupSyntheticHome(t *testing.T) (homeDir, zipFile string) {
 	}
 
 	// 2. Claude project beta: 25 recent sessions (newer Start than aaaa1111, older End) to test --since limit and grep --session isolation.
-	projBeta := filepath.Join(homeDir, ".claude", "projects", "D--Workspace-beta-tool")
+	projBeta := filepath.Join(homeDir, ".claude", "projects", "path-to-beta-tool")
 	if err := os.MkdirAll(projBeta, 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -115,7 +115,7 @@ func setupSyntheticHome(t *testing.T) (homeDir, zipFile string) {
 	}
 	agyMainLines := []string{
 		fmt.Sprintf(`{"step_index":0,"source":"USER","type":"USER_INPUT","status":"DONE","created_at":%q,"content":"<USER_REQUEST>\n這是一個跨平台工具的中文長標題測試用來確認不會把中文字元切斷成無效字元\n</USER_REQUEST>"}`, ts(-90*time.Minute)),
-		fmt.Sprintf(`{"step_index":1,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE","created_at":%q,"content":"檢查檔案中","tool_calls":[{"name":"write_file","args":{"Path":"\"C:\\\\Users\\\\demo\\\\project\\\\handler.go\""}},{"name":"run_command","args":{"CommandLine":"\"go test ./...\""}}]}`, ts(-85*time.Minute)),
+		fmt.Sprintf(`{"step_index":1,"source":"MODEL","type":"PLANNER_RESPONSE","status":"DONE","created_at":%q,"content":"檢查檔案中","tool_calls":[{"name":"write_file","args":{"Path":"\"C:\\\\Users\\\\<user>\\\\project\\\\handler.go\""}},{"name":"run_command","args":{"CommandLine":"\"go test ./...\""}}]}`, ts(-85*time.Minute)),
 		fmt.Sprintf(`{"step_index":2,"source":"USER","type":"USER_INPUT","status":"DONE","created_at":%q,"content":"<USER_REQUEST>\n請再確認一次邊界條件\n</USER_REQUEST>"}`, ts(-80*time.Minute)),
 	}
 	if err := os.WriteFile(filepath.Join(agyMainDir, "transcript.jsonl"), []byte(strings.Join(agyMainLines, "\n")+"\n"), 0644); err != nil {
@@ -288,8 +288,8 @@ func TestH2_ScanSortingUTF8CleaningAndSubagents(t *testing.T) {
 	if err := json.Unmarshal([]byte(strings.TrimSpace(outAgy)), &agyTurn); err != nil {
 		t.Fatalf("unmarshal agy turn: %v: %s", err, outAgy)
 	}
-	if len(agyTurn.Files) != 1 || agyTurn.Files[0] != "C:/Users/demo/project/handler.go" {
-		t.Errorf("expected cleaned path C:/Users/demo/project/handler.go, got: %#v", agyTurn.Files)
+	if len(agyTurn.Files) != 1 || agyTurn.Files[0] != "C:/Users/<user>/project/handler.go" {
+		t.Errorf("expected cleaned path C:/Users/<user>/project/handler.go, got: %#v", agyTurn.Files)
 	}
 
 	// 5. Claude dump --user-only must filter <system-reminder> and <agent-message>
@@ -387,7 +387,7 @@ func TestH3_NativeFiltersSlicingAndToolArgs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dump claude --with-args failed: %v\nstderr: %s", err, stderr)
 	}
-	if !strings.Contains(outArgsClaude, "go test ./...") || !strings.Contains(outArgsClaude, "D:/Workspace/alpha-app/main.go") {
+	if !strings.Contains(outArgsClaude, "go test ./...") || !strings.Contains(outArgsClaude, "/path/to/alpha-app/main.go") {
 		t.Errorf("expected Claude tool args in --with-args output, got:\n%s", outArgsClaude)
 	}
 
@@ -395,8 +395,13 @@ func TestH3_NativeFiltersSlicingAndToolArgs(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dump agy --with-args failed: %v\nstderr: %s", err, stderr)
 	}
-	if !strings.Contains(outArgsAgy, "C:/Users/demo/project/handler.go") || !strings.Contains(outArgsAgy, "go test ./...") {
-		t.Errorf("expected Antigravity cleaned tool args in --with-args output, got:\n%s", outArgsAgy)
+	var agyArgsTurn model.Turn
+	if err := json.Unmarshal([]byte(strings.TrimSpace(outArgsAgy)), &agyArgsTurn); err != nil {
+		t.Fatalf("unmarshal agy --with-args turn: %v: %s", err, outArgsAgy)
+	}
+	joinedAgyArgs := strings.Join(agyArgsTurn.ToolArgs, " ")
+	if !strings.Contains(joinedAgyArgs, "C:/Users/<user>/project/handler.go") || !strings.Contains(joinedAgyArgs, "go test ./...") {
+		t.Errorf("expected Antigravity cleaned tool args in --with-args output, got: %#v", agyArgsTurn.ToolArgs)
 	}
 }
 

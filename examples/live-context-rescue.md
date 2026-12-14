@@ -5,12 +5,12 @@
 
 ## 管道指令 (Pipeline)
 
-```powershell
+```bash
 # 抽取該 session 所有人類輸入（過濾掉系統 metadata）
-& $EXE dump <SESSION_ID> --user-only --max-chars 500
+parse-session dump <SESSION_ID> --user-only --max-chars 500
 
 # 抽取該 session 工具動作、精簡參數與修改過的檔案清單
-& $EXE dump <SESSION_ID> --tools-only --with-args
+parse-session dump <SESSION_ID> --tools-only --with-args
 ```
 
 ## 代理人提示詞食譜 (Prompt Recipe)

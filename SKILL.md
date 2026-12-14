@@ -7,13 +7,9 @@ description: 跨引擎剖析 Claude Code 與 Antigravity 的對話歷程、原�
 
 採用 Unix 哲學設計：**「Do one thing and do it well」**。核心以原生 Go 編譯（零外部依賴、毫秒級啟動），負責純粹的資料解構與管道；進階應用解耦至 `examples/` 任務食譜。
 
-## 執行檔位置（勿用相對路徑 `bin/parse-session.exe`）
+## 執行前提
 
-代理人的工作目錄通常位於專案根目錄而非本技能目錄，請一律使用完整路徑呼叫：
-- **PowerShell (Windows)**：`$EXE = "$HOME\.agents-hub\skills\parsing-sessions\bin\parse-session.exe"`（若未安裝 `.agents-hub`，改用 `"$HOME\.claude\skills\parsing-sessions\bin\parse-session.exe"`）
-- **Bash / macOS / Linux**：`EXE="$HOME/.claude/skills/parsing-sessions/bin/parse-session.exe"`（Unix 環境為 `parse-session`）
-
-若本機尚無編譯檔，於本技能 `src/` 目錄執行 `go build -o ../bin/parse-session.exe .`（Unix 為 `../bin/parse-session`）。
+本技能假設 `parse-session` 已安裝於系統 `PATH`；若尚未安裝，請見 [README.md](README.md) 安裝指南。
 
 ---
 
@@ -24,21 +20,21 @@ description: 跨引擎剖析 Claude Code 與 Antigravity 的對話歷程、原�
 ### 1. `scan`（找得到）
 列出 Claude Code、Antigravity 與 ZIP 封存包的對話清單，依**最後活躍時間 (`end`)** 由新到舊排序；預設排除 `message_count == 0` 的 Antigravity 子代理空殼。
 
-```powershell
+```bash
 # 列出最近 20 個對話（未指定 --since 時預設 --limit 20）
-& $EXE scan
+parse-session scan
 
 # 篩選過去 14 天所有 Antigravity 對話（指定 --since 且未給 --limit 時不截斷）
-& $EXE scan --since 14d --engine antigravity
+parse-session scan --since 14d --engine antigravity
 
 # 只看特定專案並輸出 NDJSON 供程式消費
-& $EXE scan --since 30d --project my-app --json
+parse-session scan --since 30d --project my-app --json
 
 # 納入 Antigravity 內部子代理（message_count == 0）
-& $EXE scan --since 7d --include-subagents
+parse-session scan --since 7d --include-subagents
 
 # 掃描指定 ZIP 封存檔
-& $EXE scan --zip path/to/archive.zip
+parse-session scan --zip path/to/archive.zip
 ```
 
 **常用旗標**：`--since <YYYY-MM-DD|7d|24h>`、`--limit <N>`（`0` 不限；給 `--since` 時預設不限）、`--engine <claude|antigravity|agy|zip>`、`--project <substr>`、`--include-subagents`、`--zip <path>`、`--json`。
@@ -52,21 +48,21 @@ description: 跨引擎剖析 Claude Code 與 Antigravity 的對話歷程、原�
 ### 2. `dump`（抽得出乾淨結構）
 串流讀取指定對話（支援 8 碼短 ID、完整 UUID、實體檔案路徑或 `archive.zip:entry`），自動過濾思考過程與系統注入標籤，輸出標準化 NDJSON。
 
-```powershell
+```bash
 # 只要人類輸入，並直接取最後 15 條（不需另外 pipe python/tail）
-& $EXE dump <SESSION_ID> --user-only --tail 15
+parse-session dump <SESSION_ID> --user-only --tail 15
 
 # 只看特定步驟區間，並限制每則內文字數
-& $EXE dump <SESSION_ID> --from 460 --to 510 --max-chars 300
+parse-session dump <SESSION_ID> --from 460 --to 510 --max-chars 300
 
 # 只要工具動作、改動檔案與精簡工具參數（路徑／指令）
-& $EXE dump <SESSION_ID> --tools-only --with-args
+parse-session dump <SESSION_ID> --tools-only --with-args
 
 # 只要報錯與失敗記錄
-& $EXE dump <SESSION_ID> --errors-only
+parse-session dump <SESSION_ID> --errors-only
 
 # 抽取 ZIP 內的特定 session
-& $EXE dump "path/to/archive.zip:<ENTRY_PATH>" --user-only
+parse-session dump "path/to/archive.zip:<ENTRY_PATH>" --user-only
 ```
 
 **常用旗標**：`--user-only`、`--tools-only`、`--errors-only`、`--with-args`、`--tail <N>`、`--from <idx>`、`--to <idx>`、`--max-chars <N>`。
@@ -78,18 +74,18 @@ description: 跨引擎剖析 Claude Code 與 Antigravity 的對話歷程、原�
 ### 3. `grep`（搜得到）
 以不分大小寫正則搜尋對話紀錄（相容 `-i`），預設排除 Claude 系統噪音行（`skill_listing`、`api-request-blob`、`queue-operation`），回傳以匹配關鍵字為中心截取的合法 UTF-8 `snippet` 與標準化 8 碼 `session_id`。
 
-```powershell
+```bash
 # 在特定 session 內搜尋（旗標放關鍵字前後皆可）
-& $EXE grep "目標關鍵字" --session <SESSION_ID>
+parse-session grep "目標關鍵字" --session <SESSION_ID>
 
 # 全域搜尋過去 30 天所有對話（給 --since 時預設不限筆數）
-& $EXE grep "目標關鍵字" --since 30d
+parse-session grep "目標關鍵字" --since 30d
 
 # 在 ZIP 封存檔中搜尋
-& $EXE grep "pattern" --zip path/to/archive.zip
+parse-session grep "pattern" --zip path/to/archive.zip
 
 # 需要連系統噪音行一起搜時
-& $EXE grep "pattern" --session <SESSION_ID> --include-system
+parse-session grep "pattern" --session <SESSION_ID> --include-system
 ```
 
 **常用旗標**：`--session <SESSION_OR_PATH>`、`--zip <path>`、`--since <date|7d|24h>`、`--limit <N>`（預設每引擎 50；有 `--since` 時預設不限）、`--include-system`、`-i`。

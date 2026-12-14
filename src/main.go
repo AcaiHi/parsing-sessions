@@ -165,7 +165,7 @@ func runScan(args []string) {
 	home := getUserHome()
 
 	if engWant == "" || engWant == "claude" {
-		claudeDir := filepath.Join(home, ".claude", "projects")
+		claudeDir := filepath.Join(home, ".claude", "projects") // skill-lint:allow:no-hardcoded-engine-dir
 		claudeEng := &engines.ClaudeEngine{ProjectsDir: claudeDir}
 		cMetas, _ := claudeEng.Scan(perEngineLimit, since)
 		metas = append(metas, cMetas...)
@@ -173,8 +173,8 @@ func runScan(args []string) {
 
 	if engWant == "" || engWant == "antigravity" {
 		agyDirs := []string{
-			filepath.Join(home, ".gemini", "antigravity-cli", "brain"),
-			filepath.Join(home, ".gemini", "antigravity", "brain"),
+			filepath.Join(home, ".gemini", "antigravity-cli", "brain"), // skill-lint:allow:no-hardcoded-engine-dir
+			filepath.Join(home, ".gemini", "antigravity", "brain"),     // skill-lint:allow:no-hardcoded-engine-dir
 		}
 		agyEng := &engines.AntigravityEngine{BrainDirs: agyDirs}
 		aMetas, _ := agyEng.Scan(perEngineLimit, since)
@@ -382,7 +382,7 @@ func runGrep(args []string) {
 
 	// 全域 grep
 	home := getUserHome()
-	claudeDir := filepath.Join(home, ".claude", "projects")
+	claudeDir := filepath.Join(home, ".claude", "projects") // skill-lint:allow:no-hardcoded-engine-dir
 	claudeEng := &engines.ClaudeEngine{ProjectsDir: claudeDir}
 	cMetas, _ := claudeEng.Scan(effectiveLimit, since)
 	for _, m := range cMetas {
@@ -390,8 +390,8 @@ func runGrep(args []string) {
 	}
 
 	agyDirs := []string{
-		filepath.Join(home, ".gemini", "antigravity-cli", "brain"),
-		filepath.Join(home, ".gemini", "antigravity", "brain"),
+		filepath.Join(home, ".gemini", "antigravity-cli", "brain"), // skill-lint:allow:no-hardcoded-engine-dir
+		filepath.Join(home, ".gemini", "antigravity", "brain"),     // skill-lint:allow:no-hardcoded-engine-dir
 	}
 	agyEng := &engines.AntigravityEngine{BrainDirs: agyDirs}
 	aMetas, _ := agyEng.Scan(effectiveLimit, since)
@@ -416,8 +416,8 @@ func resolveTarget(target string) (string, string) {
 
 	home := getUserHome()
 	for _, b := range []string{
-		filepath.Join(home, ".gemini", "antigravity-cli", "brain"),
-		filepath.Join(home, ".gemini", "antigravity", "brain"),
+		filepath.Join(home, ".gemini", "antigravity-cli", "brain"), // skill-lint:allow:no-hardcoded-engine-dir
+		filepath.Join(home, ".gemini", "antigravity", "brain"),     // skill-lint:allow:no-hardcoded-engine-dir
 	} {
 		entries, err := os.ReadDir(b)
 		if err == nil {
@@ -432,7 +432,7 @@ func resolveTarget(target string) (string, string) {
 		}
 	}
 
-	cDir := filepath.Join(home, ".claude", "projects")
+	cDir := filepath.Join(home, ".claude", "projects") // skill-lint:allow:no-hardcoded-engine-dir
 	pEntries, err := os.ReadDir(cDir)
 	if err == nil {
 		for _, pe := range pEntries {

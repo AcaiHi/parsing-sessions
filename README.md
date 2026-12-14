@@ -114,29 +114,27 @@
 不透過 Agent 也可以直接在終端機跑。核心是單一原生 Go 執行檔，不需要 Python，所有子命令的旗標放在位置參數前面或後面都支援：
 
 ```bash
-EXE=~/.claude/skills/parsing-sessions/bin/parse-session.exe   # macOS / Linux 省略 .exe
-
 # 1. scan：依最後活躍時間列出對話
-$EXE scan                                         # 最近 20 個對話（預設排除 MSGS=0 子代理）
-$EXE scan --since 14d --engine antigravity        # 過去 14 天所有 Antigravity 對話（不截斷）
-$EXE scan --since 30d --project my-app --json     # 篩選專案並輸出 NDJSON
-$EXE scan --since 7d --include-subagents          # 連同內部子代理一起列出
-$EXE scan --zip path/to/archive.zip               # 掃描封存 ZIP 內的對話
+parse-session scan                                         # 最近 20 個對話（預設排除 MSGS=0 子代理）
+parse-session scan --since 14d --engine antigravity        # 過去 14 天所有 Antigravity 對話（不截斷）
+parse-session scan --since 30d --project my-app --json     # 篩選專案並輸出 NDJSON
+parse-session scan --since 7d --include-subagents          # 連同內部子代理一起列出
+parse-session scan --zip path/to/archive.zip               # 掃描封存 ZIP 內的對話
 
 # 2. dump：抽取乾淨 NDJSON 串流
-$EXE dump afb612a9 --user-only --tail 15          # 只取最後 15 條人類輸入
-$EXE dump afb612a9 --from 460 --to 510 --max-chars 300   # 只切特定步驟區間並限字數
-$EXE dump afb612a9 --tools-only --with-args       # 看呼叫了哪些工具、簡要參數與改動的檔案
-$EXE dump afb612a9 --errors-only                  # 只看失敗與報錯步驟
+parse-session dump afb612a9 --user-only --tail 15          # 只取最後 15 條人類輸入
+parse-session dump afb612a9 --from 460 --to 510 --max-chars 300   # 只切特定步驟區間並限字數
+parse-session dump afb612a9 --tools-only --with-args       # 看呼叫了哪些工具、簡要參數與改動的檔案
+parse-session dump afb612a9 --errors-only                  # 只看失敗與報錯步驟
 
 # 3. grep：正則搜尋（預設不分大小寫、自動排掉系統噪音、關鍵字置中顯示）
-$EXE grep "目標關鍵字" --session afb612a9          # 只在指定 session 內搜尋
-$EXE grep "目標關鍵字" --since 30d                 # 全域搜尋過去 30 天所有對話
-$EXE grep "pattern" --zip path/to/archive.zip     # 在封存 ZIP 內搜尋
-$EXE grep "pattern" --session afb612a9 --include-system  # 需要連系統紀錄一起搜時
+parse-session grep "目標關鍵字" --session afb612a9          # 只在指定 session 內搜尋
+parse-session grep "目標關鍵字" --since 30d                 # 全域搜尋過去 30 天所有對話
+parse-session grep "pattern" --zip path/to/archive.zip     # 在封存 ZIP 內搜尋
+parse-session grep "pattern" --session afb612a9 --include-system  # 需要連系統紀錄一起搜時
 
 # 查看版本
-$EXE --version
+parse-session --version
 ```
 
 完整的旗標清單與 `--json` 真實欄位名稱（例如 `id`、`message_count`、`files_changed`、`tool_args`）請見 [SKILL.md](SKILL.md)。
@@ -183,20 +181,24 @@ parsing-sessions/
 
 ## 安裝
 
-### 方式一：從 GitHub Releases 直接下載執行檔（免安裝 Go）
+### 方式一：從 GitHub Releases 下載執行檔並加入 `PATH`（免安裝 Go）
 
-1. 下載此 skill 到你的技能目錄：
+1. 前往 [Releases](https://github.com/AcaiHi/parsing-sessions/releases) 下載對應作業系統的二進位檔，重新命名為 `parse-session`（Windows 為 `parse-session.exe`），放入任一已在系統 `PATH` 中的目錄（例如 Linux/macOS 的 `~/.local/bin` 或 Windows 的 `%USERPROFILE%\bin`），並以 `parse-session --version` 確認生效。
+2. 將此 skill 放進你的 Agent 技能目錄（例如 `~/.claude/skills/parsing-sessions`）：
    ```bash
    git clone https://github.com/AcaiHi/parsing-sessions.git ~/.claude/skills/parsing-sessions
    ```
-2. 前往 [Releases](https://github.com/AcaiHi/parsing-sessions/releases) 下載對應作業系統的二進位檔，放入 `~/.claude/skills/parsing-sessions/bin/parse-session`（Windows 為 `parse-session.exe`）。
 
-### 方式二：從原始碼自行編譯（需 Go 1.24+）
+### 方式二：從原始碼自行編譯並安裝至 `PATH`（需 Go 1.24+）
 
 ```bash
 git clone https://github.com/AcaiHi/parsing-sessions.git ~/.claude/skills/parsing-sessions
 cd ~/.claude/skills/parsing-sessions/src
-go build -ldflags "-s -w -X main.version=v1.2.0" -o ../bin/parse-session.exe .   # macOS / Linux 省略 .exe
+
+# 編譯並安裝至 $(go env GOPATH)/bin（請確認該目錄已加入 PATH）
+go build -ldflags "-s -w -X main.version=v1.2.1" -o "$(go env GOPATH)/bin/parse-session" .
+# Windows PowerShell：
+# go build -ldflags "-s -w -X main.version=v1.2.1" -o "$(go env GOPATH)\bin\parse-session.exe" .
 
 # 選用：執行完整回歸測試確認環境正常
 go test -race -v ./...

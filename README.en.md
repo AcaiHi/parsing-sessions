@@ -125,20 +125,24 @@ parsing-sessions/
 
 ## Installation
 
-### Option 1: Prebuilt Binary from GitHub Releases (No Go Required)
+### Option 1: Prebuilt Binary on `PATH` from GitHub Releases (No Go Required)
 
-1. Clone into your agent skills directory:
+1. Download the binary for your OS/arch from [GitHub Releases](https://github.com/AcaiHi/parsing-sessions/releases), rename it to `parse-session` (`parse-session.exe` on Windows), place it in a directory on your `PATH` (such as `~/.local/bin` on macOS/Linux or `%USERPROFILE%\bin` on Windows), and verify with `parse-session --version`.
+2. Clone the skill into your agent skills directory:
    ```bash
    git clone https://github.com/AcaiHi/parsing-sessions.git ~/.claude/skills/parsing-sessions
    ```
-2. Download the binary for your OS/arch from [GitHub Releases](https://github.com/AcaiHi/parsing-sessions/releases) and place it at `~/.claude/skills/parsing-sessions/bin/parse-session` (`parse-session.exe` on Windows).
 
-### Option 2: Build from Source (Go 1.24+)
+### Option 2: Build from Source into `PATH` (Go 1.24+)
 
 ```bash
 git clone https://github.com/AcaiHi/parsing-sessions.git ~/.claude/skills/parsing-sessions
 cd ~/.claude/skills/parsing-sessions/src
-go build -ldflags "-s -w -X main.version=v1.2.0" -o ../bin/parse-session .   # append .exe on Windows
+
+# Build directly into $(go env GOPATH)/bin (ensure it is on your PATH)
+go build -ldflags "-s -w -X main.version=v1.2.1" -o "$(go env GOPATH)/bin/parse-session" .
+# Windows PowerShell:
+# go build -ldflags "-s -w -X main.version=v1.2.1" -o "$(go env GOPATH)\bin\parse-session.exe" .
 
 # Optional: run full test suite with race detector
 go test -race -v ./...
