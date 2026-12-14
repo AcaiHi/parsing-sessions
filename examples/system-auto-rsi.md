@@ -5,13 +5,13 @@
 
 ## 管道指令 (Pipeline)
 
-```powershell
+```bash
 # 掃描今天所有非子代理對話（JSONL 格式）
-& $EXE scan --since 24h --json
+parse-session scan --since 24h --json
 
 # 抽取今天的人類指令與報錯經驗
-& $EXE dump <SESSION_ID> --user-only --max-chars 500
-& $EXE dump <SESSION_ID> --errors-only
+parse-session dump <SESSION_ID> --user-only --max-chars 500
+parse-session dump <SESSION_ID> --errors-only
 ```
 
 ## 代理人提示詞食譜 (Prompt Recipe)

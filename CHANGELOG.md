@@ -4,6 +4,17 @@
 
 ---
 
+## [1.2.1] - 2026-12-14
+
+接入跨倉庫靜態品質守門員 `AcaiHi/skill-ci`（`skill-hygiene.yml@v1`）並徹底解除本機專屬路徑耦合（#4）。
+
+### Changed
+- **CI 接入 `hygiene` 品質閘道**：於 `.github/workflows/ci.yml` 新增獨立 `hygiene` job，對每次 push 與 PR 自動執行開源 Skill 衛生檢查。
+- **跨平台 `PATH` 命令契約**：將 `SKILL.md`、`README.md` 與 `examples/*.md` 中的 `$EXE` 與個人技能中樞路徑樣板全面改為直接呼叫 `parse-session`，並於 `README.md` / `README.en.md` 補齊放進 `PATH` 與 `go install` 標準安裝步驟。
+- **測試路徑中立化與引擎目錄顯式標註**：將 `src/main_test.go` 的範例路徑改為跨平台中立佔位符，並僅對 `src/main.go` 實際讀取 Claude Code 與 Antigravity 對話目錄之處加上 `skill-lint:allow:no-hardcoded-engine-dir`。
+
+---
+
 ## [1.2.0] - 2026-12-11
 
 透過 `/evolving-workflows` 盤點近 30 天跨引擎共 106 個實際使用紀錄（累計 420 次 CLI 呼叫），針對實戰中最常踩到的靜默資料 bug、高頻重複繞路與文件漂移進行證據驅動演化，補齊 CI/CD 跨平台發佈管線與雙語文件，並通過端對端回歸測試與無上下文 Fresh Eval 驗證（#1、#2）。
@@ -60,7 +71,7 @@
 
 ### Added
 - 在 `scripts/parse_session.py` 中新增 Antigravity `brain/*/transcript.jsonl` 掃描路徑與自動引擎辨識 `get_transcript_engine()`，讓 Claude Code 與 Antigravity 的歷史對話能納入同一份查詢清單。
-- 整合進跨平台共享技能庫（`.agents-hub`），開啟跨 Agent 共用同一套對話剖析工具的起點。
+- 整合進跨平台共享技能目錄，開啟跨 Agent 共用同一套對話剖析工具的起點。
 
 ---
 
